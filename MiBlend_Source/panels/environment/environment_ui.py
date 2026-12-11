@@ -183,10 +183,11 @@ class MIBLEND_PT_environment(Panel):
 
         if preferences.experimental_features:
             row = sbox.row(align=True)
-            row.prop(clouds_obj, '["Bevel"]', icon="RESTRICT_VIEW_OFF" if clouds_obj["Bevel"] else "RESTRICT_VIEW_ON", icon_only=True)
+            row.prop(clouds_bevel_modifier, "show_viewport", icon_only=True)
+            row.prop(clouds_bevel_modifier, "show_render", icon_only=True)
             sub = row.row(align=True)
             sub.prop(clouds_bevel_modifier, "width", text="Bevel Amount")
-            sub.enabled = clouds_obj["Bevel"]
+            sub.enabled = clouds_bevel_modifier.show_viewport or clouds_bevel_modifier.show_render
             draw_warning_icon(row, (
                 "Experimental Feature: Major Performance Issues. "
                 "This feature causes massive performance issues. "
