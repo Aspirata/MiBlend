@@ -1,6 +1,7 @@
+import traceback
 import bpy
 from bpy.types import Panel
-from ...mib_utils import get_preferences, draw_toggle_button, get_miblend_object, draw_gui_failure
+from ...mib_utils import get_preferences, draw_toggle_button, get_miblend_object, draw_gui_failure, draw_warning_icon
 
 
 class MIBLEND_PT_environment(Panel):
@@ -40,7 +41,8 @@ class MIBLEND_PT_environment(Panel):
 
             fog_obj = get_miblend_object("fog")
 
-            is_old_environment = get_miblend_object("Clouds", True) or get_miblend_object("Fog", True) or bpy.data.worlds.get("MiBlend World", None)
+            is_old_environment = get_miblend_object("Clouds", True) or get_miblend_object("Fog", True) or \
+                                 getattr(bpy.context.scene.world, "name", None) == "MiBlend World"
 
             # Draw UI Elements
             box = layout.box()
@@ -49,7 +51,7 @@ class MIBLEND_PT_environment(Panel):
 
             row = box.row()
             row.prop(context.scene.miblend_properties.environment_properties, "create_sky")
-            if sky_controller and sky_material_node:
+            if getattr(bpy.context.scene.world, "name", None) == "MiBlend Sky" and sky_controller and sky_material_node:
                 draw_toggle_button(row, context.scene.miblend_properties.environment_properties, "sky_settings")
                 self.draw_sky_settings(box, context, sky_material_node, sky_controller, sun_light_source, moon_light_source)
 
@@ -57,7 +59,8 @@ class MIBLEND_PT_environment(Panel):
             row.prop(context.scene.miblend_properties.environment_properties, "create_clouds")
             if clouds_obj:
                 draw_toggle_button(row, context.scene.miblend_properties.environment_properties, "cloud_settings")
-                self.draw_cloud_settings(box, context, clouds_material_node, clouds_geometry_node_modifier, clouds_solidify_modifier, clouds_bevel_modifier)
+                self.draw_cloud_settings(box, context, preferences, clouds_obj, clouds_material_node,
+                                         clouds_geometry_node_modifier, clouds_solidify_modifier, clouds_bevel_modifier)
 
             row = box.row()
             row.prop(context.scene.miblend_properties.environment_properties, "create_fog")
@@ -68,13 +71,18 @@ class MIBLEND_PT_environment(Panel):
             if is_old_environment:
                 row = box.row()
                 row.prop(context.scene.miblend_properties.environment_properties, "migrate_old_environment")
-                row.operator("miblend.environment_migration_info", text="", icon='ERROR', emboss=False)
+                draw_warning_icon(row, (
+                    "Compatible settings will be transferred to the new environment. "
+                    "Some settings may be lost or reset. "
+                    "Old environment objects will be replaced"
+                ))
 
             row = box.row()
             row.scale_y = 1.4
             row.operator("miblend.create_environment")
-        except Exception as e:
+        except Exception:
             draw_gui_failure(self, layout)
+            print(f"Error in Environment Panel: {traceback.format_exc()}")
     
     def draw_sky_settings(self, layout, context, sky_material_node, sky_controller, sun_light_source, moon_light_source):
         if not context.scene.miblend_properties.environment_properties.sky_settings:
@@ -141,8 +149,8 @@ class MIBLEND_PT_environment(Panel):
             row.prop(sky_material_node.inputs["Stars Seed"], "default_value", text="Stars Seed")
             
 
-    def draw_cloud_settings(self, layout, context, clouds_material_node, clouds_geometry_node_modifier,
-                            clouds_solidify_modifier, clouds_bevel_modifier):
+    def draw_cloud_settings(self, layout, context, preferences, clouds_obj, clouds_material_node,
+                            clouds_geometry_node_modifier,clouds_solidify_modifier, clouds_bevel_modifier):
         if not context.scene.miblend_properties.environment_properties.cloud_settings:
             return
 
@@ -167,12 +175,31 @@ class MIBLEND_PT_environment(Panel):
         row = sbox.row()
         row.label(text="Mesh Settings:", icon="MESH_CUBE")
 
+        row = sbox.row(align=True)
+        row.prop(clouds_solidify_modifier, "show_viewport", icon_only=True)
+        sub = row.row(align=True)
+        sub.prop(clouds_solidify_modifier, "thickness", text="3D Layer Thickness", slider=True)
+        sub.enabled = clouds_solidify_modifier.show_viewport
+
+        if preferences.experimental_features:
+            row = sbox.row(align=True)
+            row.prop(clouds_obj, '["Bevel"]', icon="RESTRICT_VIEW_OFF" if clouds_obj["Bevel"] else "RESTRICT_VIEW_ON", icon_only=True)
+            sub = row.row(align=True)
+            sub.prop(clouds_bevel_modifier, "width", text="Bevel Amount")
+            sub.enabled = clouds_obj["Bevel"]
+            draw_warning_icon(row, (
+                "This is an Experimental Feature. "
+                "Major Performance Issues are Expected !!!"
+            ))
+
         row = sbox.row()
         row.prop(clouds_geometry_node_modifier.properties.inputs.Socket_6, "value", text="Second Layer")
 
         row = sbox.row()
-        row.prop(clouds_solidify_modifier, "show_viewport", icon_only=True)
-        row.prop(clouds_solidify_modifier, "thickness", text="3D Layer Thickness")
+        row.use_property_split = True
+        row.use_property_decorate = False
+        row.prop(clouds_geometry_node_modifier.properties.inputs.Socket_12, "value")
+        row.enabled = clouds_geometry_node_modifier.properties.inputs.Socket_6.value
 
         sbox = box.box()
         row = sbox.row()

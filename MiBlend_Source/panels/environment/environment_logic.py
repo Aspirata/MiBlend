@@ -21,12 +21,15 @@ class Environment:
             miblend_env_collection = bpy.data.collections.new("MiBlend Environment")
             bpy.context.scene.collection.children.link(miblend_env_collection)
 
-        if self.environment_properties.create_sky and get_miblend_object("sky_controller") is None and get_miblend_object("stars_controller") is None \
-            and getattr(bpy.context.scene.world, "name", None) != "MiBlend Sky":
-            sky_world, sky_controller, sun_light_source, moon_light_source = self.create_sky(miblend_env_collection)
+        if self.environment_properties.create_sky and getattr(bpy.context.scene.world, "name", None) != "MiBlend Sky":
+            if get_miblend_object("sky_controller") is None and get_miblend_object("stars_controller") is None:
+                sky_world, sky_controller, sun_light_source, moon_light_source = self.create_sky(miblend_env_collection)
 
-            if self.environment_properties.migrate_old_environment and bpy.data.worlds.get("MiBlend World", None):
-                self.migrate_sky(sky_world, sky_controller, sun_light_source, moon_light_source)
+                if self.environment_properties.migrate_old_environment and bpy.data.worlds.get("MiBlend World", None):
+                    self.migrate_sky(sky_world, sky_controller, sun_light_source, moon_light_source)
+            
+            if "MiBlend Sky" in bpy.data.worlds:
+                bpy.context.scene.world = bpy.data.worlds["MiBlend Sky"]
 
         if self.environment_properties.create_clouds and get_miblend_object("clouds") is None:
             clouds_obj = self.create_clouds(miblend_env_collection)

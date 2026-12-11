@@ -1,5 +1,6 @@
 from bpy.types import PropertyGroup
 from bpy.props import PointerProperty
+from .common_operators import classes as common_operator_classes
 from .absolute_solver import classes as absolute_solver_classes, MIBLEND_PG_absolute_solver
 from .world import classes as world_classes, MIBLEND_PG_world
 from .resource_packs import classes as resource_pack_classes, MIBLEND_PG_resource_packs
@@ -20,6 +21,7 @@ class MIBLEND_PG_properties(PropertyGroup):
 
 
 classes = [
+    *common_operator_classes,
     *world_classes,
     *resource_pack_classes,
     *environment_classes,

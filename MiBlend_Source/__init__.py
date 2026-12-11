@@ -22,10 +22,10 @@ def init_on_start():
 
         old_components_dict = dict(mib_options.get("components_vesion", {}))
         new_components_dict = {
-            "MiBlend": "Snake",
+            "MiBlend": "Falcon",
         }
         
-        new_miblend_hard_version_name = new_components_dict.get("MiBlend", "Snake")
+        new_miblend_hard_version_name = new_components_dict.get("MiBlend", "")
         old_miblend_hard_version_name = old_components_dict.get("MiBlend", "")
         if old_miblend_hard_version_name != "" and old_miblend_hard_version_name != new_miblend_hard_version_name:
             trigger_absolute_solver("w04", data=f'"MiBlend" {old_miblend_hard_version_name} -> {new_miblend_hard_version_name}')

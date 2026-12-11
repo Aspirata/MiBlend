@@ -37,12 +37,6 @@ def get_miblend_object(miblend_id: str, use_legacy_mode: bool = False) -> bpy.ty
     return next((obj for obj in bpy.data.objects if obj.get("miblend_id") == miblend_id), None)
 
 
-def draw_gui_failure(self, layout):
-        box = layout.box()
-        row = box.row()
-        row.label(text="GUI Error: Cannot display settings", icon="ERROR")
-
-
 def append_from_blend(blend_file_path: Path, data_block_type: Literal["objects", "collections", "materials", "node_groups", "images", "worlds"], 
                         data_block_names: str | list[str] | None = None) -> object | list[object] | None:
     blend_file_path = str(blend_file_path.expanduser().resolve())
@@ -98,6 +92,16 @@ def draw_toggle_button(layout, property_path, property_name: str, is_small: bool
     arrow_icon = 'TRIA_DOWN' if is_expanded else collapsed_arrow_icon
 
     layout.prop(property_path, property_name, icon_only=is_small, icon=arrow_icon, toggle=True)
+
+
+def draw_gui_failure(self, layout):
+        box = layout.box()
+        row = box.row()
+        row.label(text="GUI Error: Cannot display settings", icon="ERROR")
+
+
+def draw_warning_icon(layout, text: str):
+    layout.operator("miblend.warning", text="", icon='ERROR', emboss=False).message = text
 
 
 def align_node_to_socket(source_socket, target_socket, horizontal_gap=45, offset=(0, 0), ignored_nodes=()):
