@@ -188,8 +188,9 @@ class MIBLEND_PT_environment(Panel):
             sub.prop(clouds_bevel_modifier, "width", text="Bevel Amount")
             sub.enabled = clouds_obj["Bevel"]
             draw_warning_icon(row, (
-                "This is an Experimental Feature. "
-                "Major Performance Issues are Expected !!!"
+                "Experimental Feature: Major Performance Issues. "
+                "This feature causes massive performance issues. "
+                "Use only on final render."
             ))
 
         row = sbox.row()

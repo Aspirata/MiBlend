@@ -1,6 +1,6 @@
 import bpy
 from bpy.types import Panel
-from ...mib_utils import get_preferences, draw_toggle_button
+from ...mib_utils import get_preferences, draw_toggle_button, draw_warning_icon
 
 
 class MIBLEND_PT_procedural_pbr(Panel):
@@ -77,6 +77,8 @@ class MIBLEND_PT_procedural_pbr(Panel):
                     row.enabled = procedural_pbr_props.use_normals
                 
                 elif procedural_pbr_props.normals_selector_experimental == "PROCEDURAL_NORMALS_V2":
+                    draw_warning_icon(row, ("Experimental Feature: Requires Blender 5.1 or newer. "
+                                        "Works great, but no compatibility with other MiBlend features yet."))
                     tbox = sbox.box()
                     row = tbox.row()
                     row.label(text="Normals V2 Settings:", icon="MODIFIER")
@@ -161,6 +163,8 @@ class MIBLEND_PT_procedural_pbr(Panel):
         
         if preferences.experimental_features:
             row = box.row()
+            draw_warning_icon(row, ("Experimental Feature: Automatic results are not yet consistent enough, WIP. "
+                                    "Sometimes it doesn't change much, sometimes it really imporves the look of the material, often needs manual tweaking."))
             row.prop(procedural_pbr_props, "use_procedural_specular_and_roughness")
             draw_toggle_button(row, procedural_pbr_props, "toggle_procedural_specular_and_roughness_settings")
             if procedural_pbr_props.toggle_procedural_specular_and_roughness_settings:
