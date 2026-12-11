@@ -40,6 +40,8 @@ class MIBLEND_PT_environment(Panel):
                 clouds_bevel_modifier = next((node for node in clouds_obj.modifiers if node.type == 'BEVEL'), None)
 
             fog_obj = get_miblend_object("fog")
+            if fog_obj and fog_obj.active_material and fog_obj.active_material.node_tree:
+                fog_node = next((node for node in fog_obj.active_material.node_tree.nodes if node.type == 'GROUP'), None)
 
             is_old_environment = get_miblend_object("Clouds", True) or get_miblend_object("Fog", True) or \
                                  getattr(bpy.context.scene.world, "name", None) == "MiBlend World"
@@ -66,7 +68,7 @@ class MIBLEND_PT_environment(Panel):
             row.prop(context.scene.miblend_properties.environment_properties, "create_fog")
             if fog_obj:
                 draw_toggle_button(row, context.scene.miblend_properties.environment_properties, "fog_settings")
-                self.draw_fog_settings(box, context)
+                self.draw_fog_settings(box, context, fog_obj, fog_node)
 
             if is_old_environment:
                 row = box.row()
@@ -226,10 +228,36 @@ class MIBLEND_PT_environment(Panel):
         row.prop(clouds_material_node.inputs["Diffuse Intensity"], "default_value", text="Diffuse Intensity")
 
     
-    def draw_fog_settings(self, layout, context):
+    def draw_fog_settings(self, layout, context, fog_obj, fog_node):
         if not context.scene.miblend_properties.environment_properties.fog_settings:
             return
 
         box = layout.box()
         row = box.row()
         row.label(text="Fog Settings:", icon="MODIFIER")
+        
+        sbox = box.box()
+        row = sbox.row()
+        row.label(text="Main Settings:", icon="PROPERTIES")
+
+        row = sbox.row()
+        row.prop(fog_node.inputs["Fog Color"], "default_value", text="Fog Color")
+
+        row = sbox.row()
+        row.prop(fog_node.inputs["Density"], "default_value", text="Density")
+
+        row = sbox.row()
+        row.prop(fog_node.inputs["Max Distance"], "default_value", text="Max Distance")
+
+        row = sbox.row()
+        row.prop(fog_node.inputs["Min Distance"], "default_value", text="Min Distance")
+
+        sbox = box.box()
+        row = sbox.row()
+        row.label(text="Advanced Settings:", icon="PREFERENCES")
+
+        row = sbox.row()
+        row.prop(fog_node.inputs["Anisotropy"], "default_value", text="Anisotropy")
+
+        row = sbox.row()
+        row.prop(fog_node.inputs["Emission"], "default_value", text="Emission")
