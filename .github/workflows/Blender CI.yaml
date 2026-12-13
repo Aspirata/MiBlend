@@ -65,13 +65,12 @@ jobs:
             file_name: blender-5.2.3-linux-x64.tar.xz
             url: https://download.blender.org/release/Blender5.2/blender-5.2.3-linux-x64.tar.xz
             checksum: 78486c018b4443efe5e75ab54c290ed8c15abafd249b862c2c9ce2530a918eec
-          - label: 5.3 RC
-            version: "5.3."
-            preview: true
-            risk: candidate
-            file_name: ""
-            url: ""
-            checksum: ""
+          - label: 5.3.1
+            version: 5.3.1
+            preview: false
+            file_name: blender-5.3.1-linux-x64.tar.xz
+            url: https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
+            checksum: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
           - label: 5.4 Alpha
             version: "5.4."
             preview: true
