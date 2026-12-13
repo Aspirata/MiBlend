@@ -171,14 +171,24 @@ jobs:
         run: |
           mkdir -p "$BLENDER_DOWNLOAD_DIR"
           archive="$BLENDER_DOWNLOAD_DIR/$BLENDER_FILE"
-          if [ -f "$archive" ] && ! echo "$BLENDER_CHECKSUM  $archive" | sha256sum --check --strict; then
-            echo "::warning::Cached Blender archive failed SHA-256 verification; downloading it again."
-            rm -- "$archive"
+          if [ -f "$archive" ] && echo "$BLENDER_CHECKSUM  $archive" | sha256sum --check --strict; then
+            exit 0
           fi
-          if [ ! -f "$archive" ]; then
-            curl --fail --location --retry 3 --output "$archive" "$BLENDER_URL"
+          urls=("$BLENDER_URL")
+          if [[ "$BLENDER_URL" == https://download.blender.org/release/* ]]; then
+            path="${BLENDER_URL#https://download.blender.org/}"
+            urls+=("https://mirrors.ocf.berkeley.edu/blender/$path" "https://mirrors.dotsrc.org/blender/$path")
           fi
-          echo "$BLENDER_CHECKSUM  $archive" | sha256sum --check --strict
+          for url in "${urls[@]}"; do
+            echo "Downloading $url"
+            if curl --fail --location --retry 2 --connect-timeout 10 --output "$archive.part" "$url" &&
+               echo "$BLENDER_CHECKSUM  $archive.part" | sha256sum --check --strict; then
+              mv -- "$archive.part" "$archive"
+              exit 0
+            fi
+            echo "::warning::Download or SHA-256 verification failed for $url"
+          done
+          exit 1
 
       - name: Extract Blender
         id: blender
