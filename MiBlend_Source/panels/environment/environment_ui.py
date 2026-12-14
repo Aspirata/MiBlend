@@ -45,6 +45,8 @@ class MIBLEND_PT_environment(Panel):
 
             is_old_environment = get_miblend_object("Clouds", True) or get_miblend_object("Fog", True) or \
                                  getattr(bpy.context.scene.world, "name", None) == "MiBlend World"
+            
+            is_environment_exists = sky_material or sky_controller or sun_light_source or moon_light_source or clouds_obj or fog_obj
 
             # Draw UI Elements
             box = layout.box()
@@ -152,7 +154,7 @@ class MIBLEND_PT_environment(Panel):
             
 
     def draw_cloud_settings(self, layout, context, preferences, clouds_obj, clouds_material_node,
-                            clouds_geometry_node_modifier,clouds_solidify_modifier, clouds_bevel_modifier):
+                            clouds_geometry_node_modifier, clouds_solidify_modifier, clouds_bevel_modifier):
         if not context.scene.miblend_properties.environment_properties.cloud_settings:
             return
 
@@ -164,8 +166,12 @@ class MIBLEND_PT_environment(Panel):
         row = sbox.row()
         row.label(text="Main Settings:", icon="PROPERTIES")
 
-        row = sbox.row()
-        row.prop(clouds_geometry_node_modifier.properties.inputs.Socket_4, "value", text="1.21.6 Clouds")
+        if bpy.app.version >= (5, 2, 0):
+            row = sbox.row()
+            row.prop(clouds_geometry_node_modifier.properties.inputs.Socket_4, "value", text="1.21.6 Clouds")
+        else:
+            row = sbox.row()
+            row.prop(clouds_geometry_node_modifier, '["Socket_4"]', text="1.21.6 Clouds")
 
         row = sbox.row()
         row.prop(clouds_material_node.inputs["Fade Distance"], "default_value", text="Fade Distance")
@@ -196,14 +202,24 @@ class MIBLEND_PT_environment(Panel):
                 "Use only on final render."
             ))
 
-        row = sbox.row()
-        row.prop(clouds_geometry_node_modifier.properties.inputs.Socket_6, "value", text="Second Layer")
+        if bpy.app.version >= (5, 2, 0):
+            row = sbox.row()
+            row.prop(clouds_geometry_node_modifier.properties.inputs.Socket_6, "value", text="Second Layer")
 
-        row = sbox.row()
-        row.use_property_split = True
-        row.use_property_decorate = False
-        row.prop(clouds_geometry_node_modifier.properties.inputs.Socket_12, "value")
-        row.enabled = clouds_geometry_node_modifier.properties.inputs.Socket_6.value
+            row = sbox.row()
+            row.use_property_split = True
+            row.use_property_decorate = False
+            row.prop(clouds_geometry_node_modifier.properties.inputs.Socket_12, "value")
+            row.enabled = clouds_geometry_node_modifier.properties.inputs.Socket_6.value
+        else:
+            row = sbox.row()
+            row.prop(clouds_geometry_node_modifier, '["Socket_6"]', text="Second Layer")
+
+            row = sbox.row()
+            row.use_property_split = True
+            row.use_property_decorate = False
+            row.prop(clouds_geometry_node_modifier, '["Socket_12"]')
+            row.enabled = clouds_geometry_node_modifier["Socket_6"]
 
         sbox = box.box()
         row = sbox.row()

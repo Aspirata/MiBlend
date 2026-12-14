@@ -290,4 +290,4 @@ class MIBLEND_PT_procedural_pbr(Panel):
                 
         row = box.row()
         row.scale_y = 1.4
-        row.operator("miblend.apply_procedural_pbr", text="Apply Procedural PBR", icon="CHECKMARK")
+        row.operator("miblend.apply_procedural_pbr", icon="CHECKMARK")

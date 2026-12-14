@@ -24,7 +24,7 @@ class MIBLEND_PT_materials(Panel):
 
         row = box.row()
         row.scale_y = 1.4
-        row.operator("miblend.materials_fix_materials", text="Fix Materials")
+        row.operator("miblend.materials_fix_materials")
 
         row = box.row()
         row.scale_y = 1.4

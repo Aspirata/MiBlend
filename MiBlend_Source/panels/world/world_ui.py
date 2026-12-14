@@ -35,4 +35,4 @@ class MIBLEND_PT_world(Panel):
 
         row = box.row()
         row.scale_y = 1.4
-        row.operator("miblend.fix_world", text="Fix World")
+        row.operator("miblend.fix_world", icon="CHECKMARK")
