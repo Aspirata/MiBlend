@@ -1,5 +1,6 @@
 import bpy
 import traceback
+from math import pi
 from pathlib import Path
 from ...mib_utils import perf_time, append_from_blend, move_to_collection, get_miblend_object
 from ..absolute_solver.absolute_solver_logic import trigger_absolute_solver
@@ -23,10 +24,10 @@ class Environment:
 
         if self.environment_properties.create_sky and getattr(bpy.context.scene.world, "name", None) != "MiBlend Sky":
             if get_miblend_object("sky_controller") is None and get_miblend_object("stars_controller") is None:
-                sky_world, sky_controller, sun_light_source, moon_light_source = self.create_sky(miblend_env_collection)
+                sky_material, sky_controller, stars_controller, sun_light_source, moon_light_source = self.create_sky(miblend_env_collection)
 
                 if self.environment_properties.migrate_old_environment and bpy.data.worlds.get("MiBlend World", None):
-                    self.migrate_sky(sky_world, sky_controller, sun_light_source, moon_light_source)
+                    self.migrate_sky(sky_material, sky_controller, stars_controller, sun_light_source, moon_light_source)
             
             if "MiBlend Sky" in bpy.data.worlds:
                 bpy.context.scene.world = bpy.data.worlds["MiBlend Sky"]
@@ -53,21 +54,21 @@ class Environment:
             data_to.objects = ["MiBlend Sky Controller", "MiBlend Stars Controller", "MiBlend Sky Internal Buffer", 
                                 "MiBlend Sun Light Source", "MiBlend Moon Light Source"]
     
-        sky_world = data_to.worlds[0] if data_to.worlds else None
+        sky_material = data_to.worlds[0] if data_to.worlds else None
         sky_controller = data_to.objects[0] if data_to.objects else None
         stars_controller = data_to.objects[1] if len(data_to.objects) > 1 else None
         sky_internal_buffer = data_to.objects[2] if len(data_to.objects) > 2 else None
         sun_light_source = data_to.objects[3] if len(data_to.objects) > 3 else None
         moon_light_source =  data_to.objects[4] if len(data_to.objects) > 4 else None
 
-        if not sky_world or not sky_controller or not stars_controller or not sky_internal_buffer \
+        if not sky_material or not sky_controller or not stars_controller or not sky_internal_buffer \
             or not sun_light_source or not moon_light_source:
             trigger_absolute_solver("n00", traceback.format_exc())
             return
 
-        bpy.context.scene.world = sky_world
+        bpy.context.scene.world = sky_material
         move_to_collection([sky_controller, stars_controller, sky_internal_buffer, sun_light_source, moon_light_source], miblend_env_collection)
-        return sky_world, sky_controller, sun_light_source, moon_light_source
+        return sky_material, sky_controller, stars_controller, sun_light_source, moon_light_source
 
     def create_clouds(self, miblend_env_collection):
         clouds_obj = append_from_blend(self.ENVIRONMENT_BLEND_FILE_PATH, "objects", "MiBlend Clouds")
@@ -89,8 +90,23 @@ class Environment:
         move_to_collection(fog_obj, miblend_env_collection)
         return fog_obj
     
-    def migrate_sky(self, sky_world, sky_controller, sun_light_source, moon_light_source):
-        return NotImplemented
+    def migrate_sky(self, sky_material, sky_controller, stars_controller, sun_light_source, moon_light_source):
+        try:
+            old_sky_material = bpy.data.worlds.get("MiBlend World", None)
+
+            if old_sky_material and old_sky_material.node_tree:
+                old_sky_material_node = next((node for node in old_sky_material.node_tree.nodes if node.type == 'GROUP'), None)
+            
+            sky_controller.rotation_euler[0] = old_sky_material_node.inputs["Time"].default_value * pi / 12
+
+            if old_sky_material_node.inputs["End"].default_value:
+                sky_controller["Sky Mode"] = 2
+            
+            stars_controller.rotation_euler = old_sky_material_node.inputs["Stars Rotation"].default_value
+
+        except Exception:
+            trigger_absolute_solver("n00", traceback.format_exc()) # Replace with a custom error "Cannot Migrate data=Sky"
+            return
 
     def migrate_clouds(self, clouds_obj):
         try:
@@ -112,10 +128,10 @@ class Environment:
             old_fog_obj = get_miblend_object("Fog", True)
 
             old_fog_material_tree = old_fog_obj.material_slots[0].material.node_tree.nodes
-            old_fog_node = next((node for node in old_fog_material_tree if node.type == 'GROUP' and "Fog" in node.node_tree.name), None)
+            old_fog_node = next((node for node in old_fog_material_tree if node.type == 'GROUP'), None)
 
             fog_material_tree = fog_obj.material_slots[0].material.node_tree.nodes
-            fog_node = next((node for node in fog_material_tree if node.type == 'GROUP' and "Fog" in node.node_tree.name), None)
+            fog_node = next((node for node in fog_material_tree if node.type == 'GROUP'), None)
         
             fog_obj.location.x, fog_obj.location.y = old_fog_obj.location.x, old_fog_obj.location.y
             fog_obj.location.z += old_fog_obj.location.z - 50.0
@@ -136,4 +152,4 @@ class Environment:
 
     @perf_time
     def recreate_environment(self):
-        pass
+        return NotImplemented
